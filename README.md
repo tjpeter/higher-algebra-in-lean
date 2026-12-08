@@ -5,6 +5,7 @@ A Lean 4 library for the mathematics of Jacob Lurie's *Higher Algebra*. The firs
 | Result | Current status |
 | --- | --- |
 | $\operatorname{Fun}(K,C)$ is a quasicategory whenever $C$ is | In Mathlib. The [downstream example](Examples/Diagrams.lean) checks arbitrary $K$ and the inner 2-horn. |
+| Evaluating a constant diagram at a vertex gives the identity on $C$ | Proved as an equality of simplicial maps. The [clopen example](Examples/ClopenPresheaves.lean) also computes the value of an arbitrary presheaf at a clopen. |
 | Stability of $\operatorname{Fun}(K,C)$ | Blueprint target. The formal statement and proof are open. |
 | Pointwise cofibers for sheaves on clopens | Downstream target. The clopen descent and cofiber arguments are outlined in the blueprint. |
 
