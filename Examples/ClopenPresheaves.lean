@@ -39,4 +39,14 @@ example (P : nerve (Clopens X)ᵒᵖ ⟶ E) :
 
 end
 
+/-- Given the coefficient lifting theorem of HA 1.1.1.7, any presheaf arrow
+extends to one square which is a cofiber square at every clopen. -/
+theorem exists_pointwise_cofiber_square (X : Type u) [TopologicalSpace X] (E : SSet.{u})
+    [Quasicategory E] (hE : (MorphismProperty.monomorphisms SSet).rlp (CofiberSquare.forget E))
+    (f : Δ[1] ⟶ ClopenPresheaves X E) :
+    ∃ s : SquareShape ⟶ ClopenPresheaves X E, SSet.ι₀ ≫ s = f ∧
+      ∀ U : Clopens X, CofiberSquare.IsCofiber (s ≫ evalClopen E U) := by
+  obtain ⟨s, hs, h⟩ := CofiberSquare.exists_pointwise hE f
+  exact ⟨s, hs, fun U ↦ h (nerveEquiv.symm (Opposite.op U))⟩
+
 end HigherAlgebraExamples
