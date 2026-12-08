@@ -19,6 +19,12 @@ theorem diagramIsQuasicategory (K C : SSet.{u}) [Quasicategory C] :
 
 The [compiled example](../Examples/Diagrams.lean) specializes $K$ to the inner horn $\Lambda^2_1$. This indexing shape has two composable edges and lacks their composite edge. It tests that the interface accepts shapes more general than quasicategories. CI checks that the Lean excerpt above matches the compiled source. The exact [definition of Diagram](../HigherAlgebra/Diagram.lean) is short enough to inspect alongside the statement. Independent correspondence review is open.
 
+## Evaluation at a vertex
+
+A vertex $x\in K_0$ specifies a simplicial map $\mathrm{ev}_x:\operatorname{Fun}(K,C)\to C$. For a family $F:T\to\operatorname{Fun}(K,C)$ with uncurried map $\widetilde F:K\times T\to C$, evaluating the family restricts $\widetilde F$ along $t\mapsto(x,t)$. This is `Diagram.comp_eval`. For the constant-diagram map the uncurried map is the second projection, so $\mathrm{ev}_x\circ\mathrm{constant}=\mathrm{id}_C$ in every simplicial degree. Lean writes the composite in diagrammatic order as `Diagram.constant K C ≫ Diagram.eval C x`. Both statements hold for arbitrary simplicial sets $K$ and $C$. [Definitions and proofs](../HigherAlgebra/Diagram.lean)
+
+In the [clopen example](../Examples/ClopenPresheaves.lean), the object $U^{\mathrm{op}}$ determines a vertex of the nerve of the opposite clopen poset. The example applies `Diagram.eval_vertex` to an arbitrary presheaf $P$ and obtains its value $P(U)$. Whether evaluation preserves a cofiber is a separate universal property in the first milestone.
+
 ## First milestone · Higher Algebra, Proposition 1.1.3.1
 
 For every simplicial set $K$ and stable ∞-category $C$, show that $\operatorname{Fun}(K,C)$ is stable. This entry presently has a mathematical statement only. [Lurie, Higher Algebra, p. 30](https://www.math.ias.edu/~lurie/papers/HA.pdf#page=30)
