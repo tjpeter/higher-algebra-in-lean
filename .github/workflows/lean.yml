@@ -1,0 +1,41 @@
+name: Lean
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: 'false'
+          use-mathlib-cache: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+      - name: Fetch prebuilt dependencies for the library and examples
+        run: >-
+          lake exe cache get Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
+          Mathlib.AlgebraicTopology.SimplicialSet.Nerve Mathlib.CategoryTheory.Category.Preorder
+          Mathlib.Topology.Sets.Closeds
+      - name: Build the library
+        run: lake build
+      - name: Check diagram examples and audit their source theorem
+        run: lake env lean -DwarningAsError=true Examples/Diagrams.lean
+      - name: Check the clopen presheaf example
+        run: lake env lean -DwarningAsError=true Examples/ClopenPresheaves.lean
+      - name: Check the Lean excerpt in the statement review
+        shell: python
+        run: |
+          import re
+          from pathlib import Path
+
+          review = Path("blueprint/README.md").read_text()
+          example = Path("Examples/Diagrams.lean").read_text()
+          excerpts = re.findall(r"^```lean\n(.*?)\n```$", review, re.MULTILINE | re.DOTALL)
+          if not excerpts or any(excerpt not in example for excerpt in excerpts):
+              raise SystemExit("Update the statement review to match Examples/Diagrams.lean")

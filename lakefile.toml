@@ -1,0 +1,15 @@
+name = "HigherAlgebra"
+version = "0.1.0"
+defaultTargets = ["HigherAlgebra"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.34.1"
+
+[[lean_lib]]
+name = "HigherAlgebra"
