@@ -8,8 +8,8 @@ A Lean 4 library for the mathematics of Jacob Lurie's *Higher Algebra*. The firs
 | Evaluating a constant diagram at a vertex gives the identity on $C$ | Proved as an equality of simplicial maps. The [clopen example](Examples/ClopenPresheaves.lean) also computes the value of an arbitrary presheaf at a clopen. |
 | Cofibers in discretely indexed families | Proved. A square in $C^I$ is a cofiber square exactly when its evaluations are. Cofibers for the individual arrows assemble into a cofiber for the family, including the empty family. [Lean proofs](HigherAlgebra/DiscreteEvaluation.lean) |
 | Stability of $\operatorname{Fun}(K,C)$ | Blueprint target. The formal statement and proof are open. |
-| Pointwise pushouts over arbitrary indexing shapes | If every vertex span admits a pushout, the family extends to one coherent square. It preserves the two prescribed legs and evaluates to a pushout at each vertex. [Lean proofs](HigherAlgebra/PointwisePushout.lean) |
-| Pointwise cofibers for sheaves on clopens | Given a presheaf span $B\leftarrow A\to 0$, cofiber completions on its individual clopens suffice to construct a coherent pointwise cofiber square. Starting from an arrow alone still uses the lifting hypothesis of HA Remark 1.1.1.7. Its universal property in presheaves and the passage to sheaves remain open. [Clopen example](Examples/ClopenPresheaves.lean) |
+| Pointwise pushouts over arbitrary indexing shapes | If every vertex span admits a pushout, the family admits a pushout in the diagram category whose evaluations are pushouts. [Lean theorem](HigherAlgebra/PointwiseUniversal.lean) |
+| Cofibers of clopen presheaves | If every arrow of $E$ admits a cofiber, every arrow of clopen presheaves admits a presheaf cofiber whose value at each clopen computes the cofiber there. Passing to sheaves still requires the clopen sheaf characterization and finite additivity. [Clopen theorem](Examples/ClopenPresheaves.lean) |
 
 The [blueprint and statement reviews](blueprint/README.md) explain the mathematics, match it to Lean, and list the dependencies. A [clopen presheaf example](Examples/ClopenPresheaves.lean) constructs the indexing shape used in the Stone-space application. The [contributor guide](CONTRIBUTING.md) has tasks for mathematicians and Lean contributors.
 
@@ -20,7 +20,8 @@ With [elan](https://lean-lang.org/install/) installed, run these commands from t
 ```sh
 lake exe cache get Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct \
   Mathlib.AlgebraicTopology.SimplicialSet.Nerve Mathlib.CategoryTheory.Category.Preorder \
-  Mathlib.Topology.Sets.Closeds Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+  Mathlib.Topology.Sets.Closeds Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products \
+  Mathlib.CategoryTheory.Functor.OfSequence
 lake build
 lake env lean -DwarningAsError=true Examples/Diagrams.lean
 lake env lean -DwarningAsError=true Examples/ClopenPresheaves.lean

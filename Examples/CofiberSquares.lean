@@ -77,4 +77,27 @@ example {K L C : SSet.{u}} (j : L ⟶ K) [Mono j] (z : C _⦋0⦌) (hz : Boundar
 #guard_msgs (whitespace := lax) in
 #print axioms HigherAlgebra.CofiberSquare.exists_pointwise_cofiber_of_span
 
+-- The inner horn contains a composable pair without a chosen composite.
+-- Pointwise cofibers still satisfy the universal property for this indexing shape.
+example {C : SSet.{u}} (s : SquareShape ⟶ Diagram (Λ[2, 1]).toSSet C)
+    (h : ∀ k, CofiberSquare.IsCofiber (s ≫ Diagram.eval C k)) : CofiberSquare.IsCofiber s :=
+  CofiberSquare.isCofiber_of_evaluations s h
+
+-- The same global test handles the empty family without assumptions on C.
+example {K C : SSet.{u}} [IsEmpty (K _⦋0⦌)] (s : SquareShape ⟶ Diagram K C) :
+    CofiberSquare.IsCofiber s :=
+  CofiberSquare.isCofiber_of_evaluations s (fun k ↦ isEmptyElim k)
+
+/-- info: 'HigherAlgebra.CofiberSquare.rlp_forget_of_cofibers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms HigherAlgebra.CofiberSquare.rlp_forget_of_cofibers
+
+/-- info: 'HigherAlgebra.CofiberSquare.isCofiber_of_evaluations' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms HigherAlgebra.CofiberSquare.isCofiber_of_evaluations
+
+/-- info: 'HigherAlgebra.CofiberSquare.exists_diagram_cofiber' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms HigherAlgebra.CofiberSquare.exists_diagram_cofiber
+
 end HigherAlgebraExamples

@@ -22,6 +22,7 @@ jobs:
           lake exe cache get Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
           Mathlib.AlgebraicTopology.SimplicialSet.Nerve Mathlib.CategoryTheory.Category.Preorder
           Mathlib.Topology.Sets.Closeds Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+          Mathlib.CategoryTheory.Functor.OfSequence
       - name: Build the library
         run: lake build
       - name: Check diagram examples and audit their source theorem

@@ -64,4 +64,19 @@ theorem exists_cofiber_of_clopen_spans (X : Type u) [TopologicalSpace X] (E : SS
     obtain ⟨U, rfl⟩ := (nerveEquiv (C := (Clopens X)ᵒᵖ)).symm.surjective x
     exact h U.unop
 
+/-- With cofibers in the coefficients, a presheaf arrow admits a cofiber in the
+presheaf category which computes the cofiber at every clopen. -/
+theorem exists_clopen_presheaf_cofiber (X : Type u) [TopologicalSpace X] (E : SSet.{u})
+    [Quasicategory E]
+    (hE : ∀ f : Δ[1] ⟶ E, ∃ s : SquareShape ⟶ E, SSet.ι₀ ≫ s = f ∧ CofiberSquare.IsCofiber s)
+    (f : Δ[1] ⟶ ClopenPresheaves X E) :
+    ∃ s : SquareShape ⟶ ClopenPresheaves X E, SSet.ι₀ ≫ s = f ∧ CofiberSquare.IsCofiber s ∧
+      ∀ U : Clopens X, CofiberSquare.IsCofiber (s ≫ evalClopen E U) := by
+  obtain ⟨s, hs, hg, hp⟩ := CofiberSquare.exists_diagram_cofiber hE f
+  exact ⟨s, hs, hg, fun U ↦ hp (nerveEquiv.symm (Opposite.op U))⟩
+
+/-- info: 'HigherAlgebraExamples.exists_clopen_presheaf_cofiber' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms HigherAlgebraExamples.exists_clopen_presheaf_cofiber
+
 end HigherAlgebraExamples

@@ -77,6 +77,18 @@ def vertexMap (v : (Diagram B C) _⦋0⦌) : B ⟶ C :=
 def ofMap (f : B ⟶ C) : (Diagram B C) _⦋0⦌ :=
   SSet.yonedaEquiv (curry (fst B Δ[0] ≫ f))
 
+/-- Evaluating a diagram vertex reads the represented map at the chosen vertex. -/
+theorem eval_ofMap (f : B ⟶ C) (x : B _⦋0⦌) : (eval C x).app _ (ofMap f) = f.app _ x := by
+  rw [ofMap, ← SSet.yonedaEquiv_comp, eval_vertex, SSet.yonedaEquiv_const]
+
+/-- At vertices uncurrying agrees with evaluation in the indexing shape. -/
+theorem uncurry_vertex (a : A ⟶ Diagram B C) (x : B _⦋0⦌) (t : A _⦋0⦌) :
+    (uncurry a).app _ (x, t) = (eval C x).app _ (a.app _ t) := by
+  have he := congrArg (fun f ↦ f.app _ t) (comp_eval a x)
+  refine (congrArg (fun z ↦ (uncurry a).app _ z) ?_).trans he.symm
+  change (x, t) = ((SSet.const (X := A) x).app _ t, t)
+  simp
+
 theorem ofMap_postcomp {D : SSet.{u}} (f : B ⟶ C) (g : C ⟶ D) :
     ((ihom B).map g).app _ (ofMap f) = ofMap (f ≫ g) := by
   unfold ofMap
