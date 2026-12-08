@@ -15,9 +15,41 @@ public section
 open CategoryTheory CartesianMonoidalCategory MonoidalCategory MonoidalClosed Limits
 open scoped Simplicial
 
-namespace HigherAlgebra.Diagram
+namespace HigherAlgebra
 
 universe u
+
+namespace VertexSubcomplex
+
+/-- The full simplicial subset spanned by vertices satisfying `P`. -/
+@[expose] def on {X : SSet.{u}} (P : X _⦋0⦌ → Prop) : X.Subcomplex where
+  obj n := {σ | ∀ v : n ⟶ Opposite.op ⦋0⦌, P (X.map v σ)}
+  map f := by
+    intro σ h v
+    simpa only [Functor.map_comp, CategoryTheory.comp_apply] using h (f ≫ v)
+
+@[simp] theorem mem_zero {X : SSet.{u}} (P : X _⦋0⦌ → Prop) (v : X _⦋0⦌) :
+    v ∈ (on P).obj _ ↔ P v := by
+  constructor
+  · intro hv
+    simpa using hv (𝟙 _)
+  · intro hv f
+    have : f = 𝟙 _ := Subsingleton.elim _ _
+    simpa [this] using hv
+
+/-- Factor a map through a full simplicial subset by checking its vertices. -/
+@[expose] def lift {X Y : SSet.{u}} (P : Y _⦋0⦌ → Prop) (f : X ⟶ Y) (h : ∀ x, P (f.app _ x)) :
+    X ⟶ (on P).toSSet :=
+  SSet.Subcomplex.lift f (by
+    rintro n _ ⟨σ, rfl⟩ v
+    simpa only [NatTrans.naturality_apply] using h (X.map v σ))
+
+@[reassoc (attr := simp)] theorem lift_ι {X Y : SSet.{u}} (P : Y _⦋0⦌ → Prop)
+    (f : X ⟶ Y) (h : ∀ x, P (f.app _ x)) : lift P f h ≫ (on P).ι = f := rfl
+
+end VertexSubcomplex
+
+namespace Diagram
 
 variable {A B C K L : SSet.{u}}
 
@@ -50,6 +82,13 @@ theorem ofMap_postcomp {D : SSet.{u}} (f : B ⟶ C) (g : C ⟶ D) :
   unfold ofMap
   rw [← SSet.yonedaEquiv_comp, ← curry_natural_right, Category.assoc]
 
+/-- Restricting a diagram vertex precomposes its simplicial map. -/
+theorem ofMap_precomp (i : A ⟶ B) (f : B ⟶ C) :
+    ((pre i).app C).app _ (ofMap f) = ofMap (i ≫ f) := by
+  unfold ofMap
+  rw [← SSet.yonedaEquiv_comp]
+  congr 1
+
 @[simp] theorem ofMap_vertexMap (v : (Diagram B C) _⦋0⦌) : ofMap (vertexMap v) = v := by
   apply (SSet.yonedaEquiv (n := ⦋0⦌)).symm.injective
   rw [ofMap, Equiv.symm_apply_apply, SSet.yonedaEquiv_symm_zero]
@@ -68,20 +107,12 @@ theorem ofMap_postcomp {D : SSet.{u}} (f : B ⟶ C) (g : C ⟶ D) :
 
 /-- The full simplicial subset on the diagrams satisfying `P`. A simplex
 belongs precisely when every one of its vertices represents such a diagram. -/
-def fullSubcomplex (P : (B ⟶ C) → Prop) : (Diagram B C).Subcomplex where
-  obj n := {σ | ∀ v : n ⟶ Opposite.op ⦋0⦌, P (vertexMap ((Diagram B C).map v σ))}
-  map f := by
-    intro σ h v
-    simpa only [Functor.map_comp, CategoryTheory.comp_apply] using h (f ≫ v)
+@[expose] def fullSubcomplex (P : (B ⟶ C) → Prop) : (Diagram B C).Subcomplex :=
+  VertexSubcomplex.on (fun v ↦ P (vertexMap v))
 
 @[simp] theorem mem_fullSubcomplex_zero (P : (B ⟶ C) → Prop) (v : (Diagram B C) _⦋0⦌) :
-    v ∈ (fullSubcomplex P).obj _ ↔ P (vertexMap v) := by
-  constructor
-  · intro hv
-    simpa using hv (𝟙 _)
-  · intro hv f
-    have : f = 𝟙 _ := Subsingleton.elim _ _
-    simpa [this] using hv
+    v ∈ (fullSubcomplex P).obj _ ↔ P (vertexMap v) :=
+  VertexSubcomplex.mem_zero _ v
 
 /-- Evaluation of the transposed family recovers the represented diagram. -/
 theorem transpose_eval (H : K ⟶ Diagram B C) (x : K _⦋0⦌) :
@@ -89,7 +120,7 @@ theorem transpose_eval (H : K ⟶ Diagram B C) (x : K _⦋0⦌) :
   simp [comp_eval, transpose, vertexMap, uncurry_eq]
 
 /-- Restrict the allowed `B`-diagrams along the shape map `i`. -/
-def restrictExtensions (Q : (Diagram B C).Subcomplex) (i : A ⟶ B) :
+@[expose] def restrictExtensions (Q : (Diagram B C).Subcomplex) (i : A ⟶ B) :
     Q.toSSet ⟶ Diagram A C :=
   Q.ι ≫ (pre i).app C
 
@@ -129,4 +160,5 @@ theorem exists_extension_of_vertex_property (P : (B ⟶ C) → Prop) (i : A ⟶ 
   rw [hq]
   exact (mem_fullSubcomplex_zero P q.val).mp q.property
 
-end HigherAlgebra.Diagram
+end Diagram
+end HigherAlgebra

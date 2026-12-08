@@ -37,6 +37,22 @@ example {C : SSet.{u}} (f : Δ[1] ⟶ Diagram (discreteShape (ULift.{u} Empty)) 
     ∃ s : SquareShape ⟶ _, SSet.ι₀ ≫ s = f ∧ CofiberSquare.IsCofiber s :=
   CofiberSquare.exists_discrete f (fun i ↦ nomatch i.down)
 
+-- A shape with no vertices needs no existence hypothesis on the coefficients.
+example {K C : SSet.{u}} [IsEmpty (K _⦋0⦌)] (f : CofiberSquare.span.toSSet ⟶ Diagram K C) :
+    ∃ s : SquareShape ⟶ Diagram K C, CofiberSquare.span.ι ≫ s = f ∧
+      ∀ x, CofiberSquare.IsPushout (s ≫ Diagram.eval C x) :=
+  CofiberSquare.exists_pointwise_pushout f (fun x ↦ isEmptyElim x)
+
+-- Prescribed zero objects on a subshape can be extended while fixing that entire subfamily.
+example {K L C : SSet.{u}} (j : L ⟶ K) [Mono j] (z : C _⦋0⦌) (hz : BoundaryTest.IsZeroVertex z)
+    (a : L ⟶ (VertexSubcomplex.on (BoundaryTest.IsZeroVertex (D := C))).toSSet) :
+    ∃ g : K ⟶ _, j ≫ g = a := by
+  have : HasLiftingProperty j (Limits.terminal.from _) :=
+    BoundaryTest.rlp_zero_objects ⟨z, hz⟩ j inferInstance
+  let sq : CommSq a j (Limits.terminal.from _) (Limits.terminal.from _) :=
+    ⟨Limits.terminalIsTerminal.hom_ext _ _⟩
+  exact ⟨sq.lift, sq.fac_left⟩
+
 /-- info: 'HigherAlgebra.CofiberSquare.product_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms HigherAlgebra.CofiberSquare.product_iff
@@ -48,5 +64,17 @@ example {C : SSet.{u}} (f : Δ[1] ⟶ Diagram (discreteShape (ULift.{u} Empty)) 
 /-- info: 'HigherAlgebra.CofiberSquare.exists_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms HigherAlgebra.CofiberSquare.exists_pointwise
+
+/-- info: 'HigherAlgebra.CofiberSquare.rlp_forget_iff_spanToArrow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HigherAlgebra.CofiberSquare.rlp_forget_iff_spanToArrow
+
+/-- info: 'HigherAlgebra.CofiberSquare.exists_pointwise_pushout' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HigherAlgebra.CofiberSquare.exists_pointwise_pushout
+
+/-- info: 'HigherAlgebra.CofiberSquare.exists_pointwise_cofiber_of_span' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms HigherAlgebra.CofiberSquare.exists_pointwise_cofiber_of_span
 
 end HigherAlgebraExamples
