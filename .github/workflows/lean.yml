@@ -21,13 +21,15 @@ jobs:
         run: >-
           lake exe cache get Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct
           Mathlib.AlgebraicTopology.SimplicialSet.Nerve Mathlib.CategoryTheory.Category.Preorder
-          Mathlib.Topology.Sets.Closeds
+          Mathlib.Topology.Sets.Closeds Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
       - name: Build the library
         run: lake build
       - name: Check diagram examples and audit their source theorem
         run: lake env lean -DwarningAsError=true Examples/Diagrams.lean
       - name: Check the clopen presheaf example
         run: lake env lean -DwarningAsError=true Examples/ClopenPresheaves.lean
+      - name: Check cofiber squares and audit the public lifting theorems
+        run: lake env lean -DwarningAsError=true Examples/CofiberSquares.lean
       - name: Check the Lean excerpt in the statement review
         shell: python
         run: |

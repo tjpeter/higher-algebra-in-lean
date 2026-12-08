@@ -1,0 +1,52 @@
+import HigherAlgebra
+
+/-! Discrete partition cases and the conventions for the cofiber square. -/
+
+open CategoryTheory HigherAlgebra SSet
+open scoped Simplicial
+
+namespace HigherAlgebraExamples
+
+universe u
+
+-- Every vertex except the final corner belongs to the span.
+example (a b : Fin 2) :
+    (stdSimplex.obj₀Equiv.symm a, stdSimplex.obj₀Equiv.symm b) ∈ CofiberSquare.span.{u}.obj _ ↔
+      a = 0 ∨ b = 0 := by
+  let face := (stdSimplex.face.{u} ({0} : Finset (Fin 2))).obj (Opposite.op ⦋0⦌)
+  change ((True ∧ stdSimplex.obj₀Equiv.symm b ∈ face) ∨
+    (stdSimplex.obj₀Equiv.symm a ∈ face ∧ True)) ↔ _
+  simp only [true_and, and_true, face, stdSimplex.obj₀Equiv_symm_mem_face_iff, Finset.mem_singleton]
+  exact or_comm
+
+-- The relative initiality criterion applies to restriction from squares to spans.
+example (C : SSet.{u}) [Quasicategory C] :
+    InnerFibration ((MonoidalClosed.pre CofiberSquare.span.ι).app C) := inferInstance
+
+-- The two cells of a finite partition can be checked independently.
+example {C : SSet.{u}} (s : SquareShape ⟶ Diagram (discreteShape (ULift.{u} Bool)) C) :
+    CofiberSquare.IsCofiber s ↔
+      CofiberSquare.IsCofiber (s ≫ Diagram.eval C (K := discreteShape _) (ULift.up false)) ∧
+      CofiberSquare.IsCofiber (s ≫ Diagram.eval C (K := discreteShape _) (ULift.up true)) := by
+  rw [CofiberSquare.product_iff _ (Diagram.discreteProduct _ C)]
+  exact ⟨fun h ↦ ⟨h ⟨false⟩, h ⟨true⟩⟩, fun ⟨hf, ht⟩ i ↦
+    match i with | ⟨false⟩ => hf | ⟨true⟩ => ht⟩
+
+-- The empty partition needs no coefficient-level cofiber assumption.
+example {C : SSet.{u}} (f : Δ[1] ⟶ Diagram (discreteShape (ULift.{u} Empty)) C) :
+    ∃ s : SquareShape ⟶ _, SSet.ι₀ ≫ s = f ∧ CofiberSquare.IsCofiber s :=
+  CofiberSquare.exists_discrete f (fun i ↦ nomatch i.down)
+
+/-- info: 'HigherAlgebra.CofiberSquare.product_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HigherAlgebra.CofiberSquare.product_iff
+
+/-- info: 'HigherAlgebra.CofiberSquare.exists_discrete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HigherAlgebra.CofiberSquare.exists_discrete
+
+/-- info: 'HigherAlgebra.CofiberSquare.exists_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms HigherAlgebra.CofiberSquare.exists_pointwise
+
+end HigherAlgebraExamples

@@ -6,8 +6,9 @@ A Lean 4 library for the mathematics of Jacob Lurie's *Higher Algebra*. The firs
 | --- | --- |
 | $\operatorname{Fun}(K,C)$ is a quasicategory whenever $C$ is | In Mathlib. The [downstream example](Examples/Diagrams.lean) checks arbitrary $K$ and the inner 2-horn. |
 | Evaluating a constant diagram at a vertex gives the identity on $C$ | Proved as an equality of simplicial maps. The [clopen example](Examples/ClopenPresheaves.lean) also computes the value of an arbitrary presheaf at a clopen. |
+| Cofibers in discretely indexed families | Proved. A square in $C^I$ is a cofiber square exactly when its evaluations are. Cofibers for the individual arrows assemble into a cofiber for the family, including the empty family. [Lean proofs](HigherAlgebra/DiscreteEvaluation.lean) |
 | Stability of $\operatorname{Fun}(K,C)$ | Blueprint target. The formal statement and proof are open. |
-| Pointwise cofibers for sheaves on clopens | Downstream target. The clopen descent and cofiber arguments are outlined in the blueprint. |
+| Pointwise cofibers for sheaves on clopens | The [presheaf example](Examples/ClopenPresheaves.lean) constructs a coherent square that is a cofiber at every clopen, assuming the lifting property in HA Remark 1.1.1.7. Its universal property in presheaves and the passage to sheaves remain open. |
 
 The [blueprint and statement reviews](blueprint/README.md) explain the mathematics, match it to Lean, and list the dependencies. A [clopen presheaf example](Examples/ClopenPresheaves.lean) constructs the indexing shape used in the Stone-space application. The [contributor guide](CONTRIBUTING.md) has tasks for mathematicians and Lean contributors.
 
@@ -18,12 +19,13 @@ With [elan](https://lean-lang.org/install/) installed, run these commands from t
 ```sh
 lake exe cache get Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Inner.PushoutProduct \
   Mathlib.AlgebraicTopology.SimplicialSet.Nerve Mathlib.CategoryTheory.Category.Preorder \
-  Mathlib.Topology.Sets.Closeds
+  Mathlib.Topology.Sets.Closeds Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 lake build
 lake env lean -DwarningAsError=true Examples/Diagrams.lean
 lake env lean -DwarningAsError=true Examples/ClopenPresheaves.lean
+lake env lean -DwarningAsError=true Examples/CofiberSquares.lean
 ```
 
-To use the library in Lean, write `import HigherAlgebra`. The diagram example imports only this public module and checks the axioms of its main declaration. Both example checks are silent on success.
+To use the library in Lean, write `import HigherAlgebra`. The diagram and cofiber examples import this module and audit the axioms of the main declarations. All three example checks are silent on success.
 
 Code and project documentation are distributed under the [Apache 2.0 license](LICENSE).
