@@ -4,3 +4,4 @@ public import HigherAlgebra.Diagram
 public import HigherAlgebra.DiagramExtension
 public import HigherAlgebra.CofiberSquare
 public import HigherAlgebra.DiscreteEvaluation
+public import HigherAlgebra.PointwisePushout
